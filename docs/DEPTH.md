@@ -11,7 +11,7 @@
 | M2 manhole_postings | 按变更键更新倒排项，打分使用可见集合内 BM25 统计量 | `POST /find-duct` | `src/gridmark/manhole_postings/contracts.py` `src/gridmark/manhole_postings/postings.py` `src/gridmark/manhole_postings/service.py` | `tests/test_manhole_postings.py` |
 | M3 crew_load | 每个来源仅取最新有效观测，由中位数和 MAD 统计预计负载 | `POST /find-duct` | `src/gridmark/crew_load/contracts.py` `src/gridmark/crew_load/load_estimator.py` `src/gridmark/crew_load/service.py` | `tests/test_crew_load.py` |
 | M4 work_clearance | 匹配现场或公开发放许可的版本与角色，并计算最迟可领时间 | `POST /find-duct` | `src/gridmark/work_clearance/contracts.py` `src/gridmark/work_clearance/clearance.py` `src/gridmark/work_clearance/service.py` | `tests/test_work_clearance.py` |
-| M5 shift_queue | 按组权重使用最大余数法分配位置，可在类别稀缺时回收容量 | `POST /find-duct` | `src/gridmark/shift_queue/contracts.py` `src/gridmark/shift_queue/quota.py` `src/gridmark/shift_queue/service.py` | `tests/test_shift_queue.py` |
+| M5 shift_queue | 最大余数法配额轮转，同轮凭队头高分决先后，空仓回填显式标记 | `POST /find-duct` | `src/gridmark/shift_queue/contracts.py` `src/gridmark/shift_queue/quota.py` `src/gridmark/shift_queue/service.py` | `tests/test_shift_queue.py` |
 | M6 handoff_register | 记录决定与后续结果，按窗口查阅去重后的观测 | `GET /activity` | `src/gridmark/handoff_register/contracts.py` `src/gridmark/handoff_register/events.py` `src/gridmark/handoff_register/service.py` | `tests/test_handoff_register.py` |
 | M7 permit_detours | 核对有效验签，搜索避开封路的最短到场路径 | `POST /find-duct` | `src/gridmark/permit_detours/contracts.py` `src/gridmark/permit_detours/permit_detours_rules.py` | `tests/test_permit_detours.py` |
 
@@ -26,5 +26,6 @@
 | TRAP-43 | 空查询无候选也有确定结果 | `src/gridmark/manhole_postings/service.py` | `tests/test_manhole_postings.py::TestRetrieval::test_empty_request_distinct_from_dirty_row` |
 | TRAP-53 | 加入其他候选不改变已存在候选的信号 | `src/gridmark/crew_load/service.py` | `tests/test_crew_load.py::TestSignal::test_candidate_invariance_in_mixed_batch` `tests/test_manhole_postings.py::TestRetrieval::test_delta_matches_full_snapshot` |
 | TRAP-54 | 修改字典后下游不复用上一份索引 | `src/gridmark/manhole_postings/service.py` | `tests/test_manhole_postings.py::TestRetrieval::test_upstream_dictionary_replacement` |
+| TRAP-61 | 硬守余量排序让高权重组低分尾单反超别组急单，空仓配额被静默挪走 | `src/gridmark/shift_queue/quota.py` | `tests/test_shift_queue.py::TestQuotaRotation` |
 
 发布安装同一个版本的索引、信号、限制与排序策略。服务以一次读取获得内容和实时限制，每张回执记录使用的版本与激活代际。
